@@ -1,0 +1,125 @@
+import { Injectable } from '@nestjs/common';
+import { v4 as uuidv4 } from 'uuid';
+import type {
+  Tournament,
+  Team,
+  Player,
+  Match,
+  Sponsor,
+  BrandKit,
+  GeneratedPoster,
+} from '@studio/shared';
+
+@Injectable()
+export class StoreService {
+  private tournaments = new Map<string, Tournament & { userId: string }>();
+  private teams = new Map<string, Team>();
+  private players = new Map<string, Player>();
+  private matches = new Map<string, Match>();
+  private sponsors = new Map<string, Sponsor>();
+  private brandKits = new Map<string, BrandKit>();
+  private posters = new Map<string, GeneratedPoster>();
+
+  createTournament(data: Partial<Tournament>, userId = 'demo-user'): Tournament {
+    const id = uuidv4();
+    const now = new Date().toISOString();
+    const tournament: Tournament & { userId: string } = {
+      id,
+      name: data.name || 'Untitled Tournament',
+      sport: data.sport || 'cricket',
+      type: data.type || 'league',
+      logoUrl: data.logoUrl,
+      venue: data.venue,
+      startDate: data.startDate,
+      endDate: data.endDate,
+      liveAuctionId: data.liveAuctionId,
+      status: data.status || 'draft',
+      brandKitId: data.brandKitId,
+      createdAt: now,
+      updatedAt: now,
+      userId,
+    };
+    this.tournaments.set(id, tournament);
+    return tournament;
+  }
+
+  getTournament(id: string): (Tournament & { userId: string }) | undefined {
+    return this.tournaments.get(id);
+  }
+
+  listTournaments(userId = 'demo-user'): Tournament[] {
+    return Array.from(this.tournaments.values()).filter((t) => t.userId === userId);
+  }
+
+  updateTournament(id: string, data: Partial<Tournament>): Tournament | undefined {
+    const existing = this.tournaments.get(id);
+    if (!existing) return undefined;
+    const updated = { ...existing, ...data, updatedAt: new Date().toISOString() };
+    this.tournaments.set(id, updated);
+    return updated;
+  }
+
+  saveBrandKit(kit: BrandKit): BrandKit {
+    this.brandKits.set(kit.id, kit);
+    const tournament = this.tournaments.get(kit.tournamentId);
+    if (tournament) {
+      tournament.brandKitId = kit.id;
+      tournament.brandKit = kit;
+      this.tournaments.set(kit.tournamentId, tournament);
+    }
+    return kit;
+  }
+
+  getBrandKit(id: string): BrandKit | undefined {
+    return this.brandKits.get(id);
+  }
+
+  saveTeam(team: Team): Team {
+    this.teams.set(team.id, team);
+    return team;
+  }
+
+  getTeamsByTournament(tournamentId: string): Team[] {
+    return Array.from(this.teams.values()).filter((t) => t.tournamentId === tournamentId);
+  }
+
+  savePlayer(player: Player): Player {
+    this.players.set(player.id, player);
+    return player;
+  }
+
+  getPlayersByTournament(tournamentId: string): Player[] {
+    return Array.from(this.players.values()).filter((p) => p.tournamentId === tournamentId);
+  }
+
+  saveMatch(match: Match): Match {
+    this.matches.set(match.id, match);
+    return match;
+  }
+
+  getMatchesByTournament(tournamentId: string): Match[] {
+    return Array.from(this.matches.values()).filter((m) => m.tournamentId === tournamentId);
+  }
+
+  saveSponsor(sponsor: Sponsor): Sponsor {
+    this.sponsors.set(sponsor.id, sponsor);
+    return sponsor;
+  }
+
+  getSponsorsByTournament(tournamentId: string): Sponsor[] {
+    return Array.from(this.sponsors.values()).filter((s) => s.tournamentId === tournamentId);
+  }
+
+  savePoster(poster: GeneratedPoster): GeneratedPoster {
+    this.posters.set(poster.id, poster);
+    return poster;
+  }
+
+  getPostersByTournament(tournamentId: string): GeneratedPoster[] {
+    return Array.from(this.posters.values()).filter((p) => p.tournamentId === tournamentId);
+  }
+
+  getPoster(id: string): GeneratedPoster | undefined {
+    return this.posters.get(id);
+  }
+}

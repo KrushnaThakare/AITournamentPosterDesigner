@@ -1,0 +1,22 @@
+{
+  "name": "ai-tournament-media-studio",
+  "version": "0.1.0",
+  "private": true,
+  "description": "AI-powered sports tournament branding and social media automation platform",
+  "scripts": {
+    "dev": "turbo run dev",
+    "build": "turbo run build",
+    "lint": "turbo run lint",
+    "typecheck": "turbo run typecheck",
+    "dev:web": "turbo run dev --filter=@studio/web",
+    "dev:api": "turbo run dev --filter=@studio/api"
+  },
+  "devDependencies": {
+    "turbo": "^2.3.3",
+    "typescript": "^5.7.2"
+  },
+  "packageManager": "pnpm@9.15.0",
+  "engines": {
+    "node": ">=20"
+  }
+}
