@@ -49,4 +49,12 @@ export class TournamentsController {
   getSponsors(@Param('id') id: string) {
     return this.tournamentsService.getSponsors(id);
   }
+
+  @Post(':id/sponsors')
+  createSponsor(
+    @Param('id') id: string,
+    @Body() body: { name: string; logoUrl?: string; tier?: string; website?: string },
+  ) {
+    return this.tournamentsService.createSponsor(id, body);
+  }
 }

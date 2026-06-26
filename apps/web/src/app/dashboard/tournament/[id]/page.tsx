@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { motion } from 'framer-motion';
 import {
   Palette, Image, Layers, Download, Users, Calendar,
-  Sparkles, Zap,
+  Sparkles, Zap, Upload,
 } from 'lucide-react';
 import { DashboardLayout, DashboardHeader } from '@/components/dashboard/layout';
 import { api } from '@/lib/api';
@@ -46,6 +46,7 @@ export default function TournamentPage({ params }: { params: Promise<{ id: strin
   const colors = brandKit?.colors as Record<string, string> | undefined;
 
   const quickActions = [
+    { href: `/dashboard/tournament/${id}/assets`, label: 'Upload Assets', icon: Upload, desc: 'Photos, logos, templates' },
     { href: `/dashboard/brand?tournament=${id}`, label: 'Brand Kit', icon: Palette, desc: 'View & edit brand identity' },
     { href: `/dashboard/generate?tournament=${id}`, label: 'Generate Posters', icon: Image, desc: 'Create individual posters' },
     { href: `/dashboard/studio?tournament=${id}`, label: 'Template Studio', icon: Layers, desc: 'Canva-like editor' },

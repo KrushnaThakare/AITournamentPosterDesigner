@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, NotFoundException } from '@nestjs/common';
 import { v4 as uuidv4 } from 'uuid';
 import { StoreService } from '../store/store.service';
 import type { Tournament, Team, Player, Match, Sponsor } from '@studio/shared';
@@ -46,6 +46,21 @@ export class TournamentsService {
 
   getSponsors(tournamentId: string): Sponsor[] {
     return this.store.getSponsorsByTournament(tournamentId);
+  }
+
+  createSponsor(
+    tournamentId: string,
+    body: { name: string; logoUrl?: string; tier?: string; website?: string },
+  ): Sponsor {
+    const tournament = this.store.getTournament(tournamentId);
+    if (!tournament) throw new NotFoundException('Tournament not found');
+    return this.store.createSponsor({
+      tournamentId,
+      name: body.name,
+      logoUrl: body.logoUrl || '',
+      tier: (body.tier as Sponsor['tier']) || 'partner',
+      website: body.website,
+    });
   }
 
   seedDemoData(tournamentId: string): void {
