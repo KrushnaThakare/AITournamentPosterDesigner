@@ -7,12 +7,14 @@ import {
   Lock, Unlock, Copy, Trash2, ZoomIn, ZoomOut,
 } from 'lucide-react';
 import { DashboardLayout, DashboardHeader } from '@/components/dashboard/layout';
+import { FileUpload } from '@/components/upload/file-upload';
 
 function StudioContent() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const searchParams = useSearchParams();
   const tournamentId = searchParams.get('tournament') || '';
   const [selectedTool, setSelectedTool] = useState('select');
+  const [overlayImage, setOverlayImage] = useState<string | null>(null);
   const [layers, setLayers] = useState([
     { id: '1', name: 'Background', type: 'background', visible: true, locked: true },
     { id: '2', name: 'Tournament Title', type: 'text', visible: true, locked: false },
@@ -71,7 +73,16 @@ function StudioContent() {
     ctx.fillStyle = 'rgba(255,255,255,0.3)';
     ctx.font = '14px Inter, sans-serif';
     ctx.fillText('Sponsor Logos', 540, 1030);
-  }, []);
+
+    if (overlayImage) {
+      const img = new window.Image();
+      img.crossOrigin = 'anonymous';
+      img.onload = () => {
+        ctx.drawImage(img, 390, 250, 300, 380);
+      };
+      img.src = overlayImage;
+    }
+  }, [overlayImage]);
 
   const tools = [
     { id: 'select', icon: Layers, label: 'Select' },
@@ -158,6 +169,19 @@ function StudioContent() {
           ))}
         </div>
         <div className="p-4 border-t border-white/5 space-y-2">
+          {selectedTool === 'image' && tournamentId && (
+            <div className="mb-3">
+              <FileUpload
+                tournamentId={tournamentId}
+                category="template"
+                label="Add image to canvas"
+                onUploaded={(r) => setOverlayImage(r.url)}
+              />
+            </div>
+          )}
+          {!tournamentId && selectedTool === 'image' && (
+            <p className="text-xs text-amber-400 mb-2">Open studio from a tournament to upload images.</p>
+          )}
           <button className="btn-secondary w-full text-xs py-2"><Copy className="w-3 h-3" /> Duplicate</button>
           <button className="btn-secondary w-full text-xs py-2 text-red-400"><Trash2 className="w-3 h-3" /> Delete</button>
         </div>

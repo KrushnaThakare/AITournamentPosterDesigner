@@ -52,7 +52,7 @@ export default function CreateTournamentPage() {
         secondaryColor: form.secondaryColor || undefined,
       });
 
-      router.push(`/dashboard/tournament/${tournament.id}`);
+      router.push(`/dashboard/tournament/${tournament.id}/assets`);
     } catch (err) {
       console.error(err);
       alert('Failed to create tournament. Make sure the API is running.');

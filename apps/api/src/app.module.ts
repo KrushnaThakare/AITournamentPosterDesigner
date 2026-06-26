@@ -7,6 +7,8 @@ import { GraphicsModule } from './graphics/graphics.module';
 import { CaptionsModule } from './captions/captions.module';
 import { ExportModule } from './export/export.module';
 import { IntegrationModule } from './integration/integration.module';
+import { AssetsModule } from './assets/assets.module';
+import { TemplatesModule } from './templates/templates.module';
 import { HealthController } from './health.controller';
 
 @Module({
@@ -18,6 +20,8 @@ import { HealthController } from './health.controller';
     CaptionsModule,
     ExportModule,
     IntegrationModule,
+    AssetsModule,
+    TemplatesModule,
   ],
   controllers: [HealthController],
 })

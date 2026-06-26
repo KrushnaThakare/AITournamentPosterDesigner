@@ -2,6 +2,7 @@ import type { BrandKit } from '@studio/shared';
 import type { CanvasFormat, PosterModuleType } from '@studio/shared';
 import { createPosterLayout } from './layouts';
 import { resolveDataBindings, getNestedValue } from './data-binding';
+import { resolveImagesFromData } from './image-resolver';
 import type { RenderOptions, RenderResult, LayoutElement } from './types';
 
 function resolvePosition(
@@ -154,6 +155,7 @@ function renderImagePlaceholderSvg(
   element: LayoutElement,
   data: Record<string, unknown>,
   brandKit: BrandKit,
+  resolvedImages: Record<string, string>,
 ): string {
   const props = element.props;
   const w = Number(props.width) || 100;
@@ -165,6 +167,19 @@ function renderImagePlaceholderSvg(
     ? String(getNestedValue(data, element.dataBinding) || 'Photo')
     : 'Image';
 
+  const imageDataUri = element.dataBinding ? resolvedImages[element.dataBinding] : undefined;
+
+  if (imageDataUri) {
+    const clipId = `clip-${x}-${y}`;
+    if (shape === 'circle') {
+      return `<defs><clipPath id="${clipId}"><circle cx="${x + w / 2}" cy="${y + h / 2}" r="${w / 2}"/></clipPath></defs><image href="${imageDataUri}" x="${x}" y="${y}" width="${w}" height="${h}" clip-path="url(#${clipId})" preserveAspectRatio="xMidYMid slice"/>`;
+    }
+    if (shape === 'rounded') {
+      return `<defs><clipPath id="${clipId}"><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="16"/></clipPath></defs><image href="${imageDataUri}" x="${x}" y="${y}" width="${w}" height="${h}" clip-path="url(#${clipId})" preserveAspectRatio="xMidYMid slice"/>`;
+    }
+    return `<image href="${imageDataUri}" x="${x}" y="${y}" width="${w}" height="${h}" preserveAspectRatio="xMidYMid slice"/>`;
+  }
+
   const gradId = `img-grad-${x}-${y}`;
   const defs = `<defs><linearGradient id="${gradId}" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="${brandKit.colors.primary}"/><stop offset="100%" stop-color="${brandKit.colors.secondary}"/></linearGradient></defs>`;
 
@@ -172,10 +187,10 @@ function renderImagePlaceholderSvg(
   if (shape === 'circle') {
     clip = `clip-path="circle(${w / 2}px at ${x + w / 2}px ${y + h / 2}px)"`;
   } else if (shape === 'rounded') {
-    return `${defs}<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="16" fill="url(#${gradId})"/><text x="${x + w / 2}" y="${y + h / 2}" text-anchor="middle" dominant-baseline="middle" fill="rgba(255,255,255,0.5)" font-size="14">${escapeXml(label.slice(0, 20))}</text>`;
+    return `${defs}<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="16" fill="url(#${gradId})"/><text x="${x + w / 2}" y="${y + h / 2}" text-anchor="middle" dominant-baseline="middle" fill="rgba(255,255,255,0.5)" font-size="14">${escapeXml(String(label).slice(0, 20))}</text>`;
   }
 
-  return `${defs}<g ${clip}><rect x="${x}" y="${y}" width="${w}" height="${h}" fill="url(#${gradId})"/><text x="${x + w / 2}" y="${y + h / 2}" text-anchor="middle" dominant-baseline="middle" fill="rgba(255,255,255,0.5)" font-size="14">${escapeXml(label.slice(0, 20))}</text></g>`;
+  return `${defs}<g ${clip}><rect x="${x}" y="${y}" width="${w}" height="${h}" fill="url(#${gradId})"/><text x="${x + w / 2}" y="${y + h / 2}" text-anchor="middle" dominant-baseline="middle" fill="rgba(255,255,255,0.5)" font-size="14">${escapeXml(String(label).slice(0, 20))}</text></g>`;
 }
 
 export class PosterRenderer {
@@ -184,6 +199,7 @@ export class PosterRenderer {
     const layout = createPosterLayout(moduleType, brandKit);
     const sorted = [...layout.elements].sort((a, b) => a.zIndex - b.zIndex);
     const gradId = 'bg-grad';
+    const resolvedImages = await resolveImagesFromData(data);
 
     let body = '';
     for (const element of sorted) {
@@ -198,7 +214,7 @@ export class PosterRenderer {
           body += renderShapeSvg(width, height, element, brandKit);
           break;
         case 'image':
-          body += renderImagePlaceholderSvg(width, height, element, data, brandKit);
+          body += renderImagePlaceholderSvg(width, height, element, data, brandKit, resolvedImages);
           break;
       }
     }

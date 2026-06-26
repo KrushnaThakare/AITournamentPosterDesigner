@@ -10,6 +10,18 @@ import type {
   GeneratedPoster,
 } from '@studio/shared';
 
+export interface StoredTemplate {
+  id: string;
+  tournamentId: string;
+  name: string;
+  description?: string;
+  imageUrl: string;
+  moduleType?: string;
+  format?: string;
+  isCustom: boolean;
+  createdAt: string;
+}
+
 @Injectable()
 export class StoreService {
   private tournaments = new Map<string, Tournament & { userId: string }>();
@@ -19,6 +31,7 @@ export class StoreService {
   private sponsors = new Map<string, Sponsor>();
   private brandKits = new Map<string, BrandKit>();
   private posters = new Map<string, GeneratedPoster>();
+  private templates = new Map<string, StoredTemplate>();
 
   createTournament(data: Partial<Tournament>, userId = 'demo-user'): Tournament {
     const id = uuidv4();
@@ -83,6 +96,18 @@ export class StoreService {
     return Array.from(this.teams.values()).filter((t) => t.tournamentId === tournamentId);
   }
 
+  getTeam(id: string): Team | undefined {
+    return this.teams.get(id);
+  }
+
+  updateTeam(id: string, data: Partial<Team>): Team | undefined {
+    const existing = this.teams.get(id);
+    if (!existing) return undefined;
+    const updated = { ...existing, ...data };
+    this.teams.set(id, updated);
+    return updated;
+  }
+
   savePlayer(player: Player): Player {
     this.players.set(player.id, player);
     return player;
@@ -90,6 +115,18 @@ export class StoreService {
 
   getPlayersByTournament(tournamentId: string): Player[] {
     return Array.from(this.players.values()).filter((p) => p.tournamentId === tournamentId);
+  }
+
+  getPlayer(id: string): Player | undefined {
+    return this.players.get(id);
+  }
+
+  updatePlayer(id: string, data: Partial<Player>): Player | undefined {
+    const existing = this.players.get(id);
+    if (!existing) return undefined;
+    const updated = { ...existing, ...data };
+    this.players.set(id, updated);
+    return updated;
   }
 
   saveMatch(match: Match): Match {
@@ -110,6 +147,16 @@ export class StoreService {
     return Array.from(this.sponsors.values()).filter((s) => s.tournamentId === tournamentId);
   }
 
+  getSponsor(id: string): Sponsor | undefined {
+    return this.sponsors.get(id);
+  }
+
+  createSponsor(data: Omit<Sponsor, 'id'>): Sponsor {
+    const sponsor: Sponsor = { ...data, id: uuidv4() };
+    this.sponsors.set(sponsor.id, sponsor);
+    return sponsor;
+  }
+
   savePoster(poster: GeneratedPoster): GeneratedPoster {
     this.posters.set(poster.id, poster);
     return poster;
@@ -121,5 +168,22 @@ export class StoreService {
 
   getPoster(id: string): GeneratedPoster | undefined {
     return this.posters.get(id);
+  }
+
+  saveTemplate(template: StoredTemplate): StoredTemplate {
+    this.templates.set(template.id, template);
+    return template;
+  }
+
+  getTemplate(id: string): StoredTemplate | undefined {
+    return this.templates.get(id);
+  }
+
+  getTemplatesByTournament(tournamentId: string): StoredTemplate[] {
+    return Array.from(this.templates.values()).filter((t) => t.tournamentId === tournamentId);
+  }
+
+  deleteTemplate(id: string): void {
+    this.templates.delete(id);
   }
 }

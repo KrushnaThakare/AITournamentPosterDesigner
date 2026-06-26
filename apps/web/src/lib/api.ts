@@ -9,7 +9,8 @@ async function fetchApi<T>(path: string, options?: RequestInit): Promise<T> {
     },
   });
   if (!res.ok) {
-    throw new Error(`API error: ${res.status} ${res.statusText}`);
+    const err = await res.json().catch(() => ({}));
+    throw new Error((err as { message?: string }).message || `API error: ${res.status}`);
   }
   return res.json();
 }
@@ -25,6 +26,28 @@ export const api = {
     teams: (id: string) => fetchApi<unknown[]>(`/tournaments/${id}/teams`),
     players: (id: string) => fetchApi<unknown[]>(`/tournaments/${id}/players`),
     matches: (id: string) => fetchApi<unknown[]>(`/tournaments/${id}/matches`),
+    sponsors: (id: string) => fetchApi<unknown[]>(`/tournaments/${id}/sponsors`),
+    createSponsor: (id: string, data: { name: string; logoUrl?: string; tier?: string }) =>
+      fetchApi<unknown>(`/tournaments/${id}/sponsors`, { method: 'POST', body: JSON.stringify(data) }),
+  },
+
+  assets: {
+    list: (tournamentId: string) => fetchApi<unknown>(`/assets/tournament/${tournamentId}`),
+    upload: async (formData: FormData) => {
+      const res = await fetch(`${API_URL}/api/assets/upload`, { method: 'POST', body: formData });
+      if (!res.ok) {
+        const err = await res.json().catch(() => ({}));
+        throw new Error((err as { message?: string }).message || 'Upload failed');
+      }
+      return res.json();
+    },
+  },
+
+  templates: {
+    list: (tournamentId: string) => fetchApi<unknown[]>(`/templates/tournament/${tournamentId}`),
+    create: (data: Record<string, unknown>) =>
+      fetchApi<unknown>('/templates', { method: 'POST', body: JSON.stringify(data) }),
+    delete: (id: string) => fetchApi<unknown>(`/templates/${id}`, { method: 'DELETE' }),
   },
 
   branding: {
@@ -32,6 +55,11 @@ export const api = {
       fetchApi<unknown>('/branding/generate', { method: 'POST', body: JSON.stringify(data) }),
     get: (tournamentId: string) =>
       fetchApi<unknown>(`/branding/tournament/${tournamentId}`),
+    analyzeInspiration: (imageUrl: string) =>
+      fetchApi<unknown>('/branding/analyze-inspiration', {
+        method: 'POST',
+        body: JSON.stringify({ imageUrl }),
+      }),
   },
 
   graphics: {

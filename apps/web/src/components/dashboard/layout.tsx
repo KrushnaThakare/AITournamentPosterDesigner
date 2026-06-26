@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import {
   Sparkles, LayoutDashboard, Palette, Image, Layers,
-  Download, Settings, Link2, Store, ChevronLeft,
+  Download, Settings, Link2, Store, ChevronLeft, Upload,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
